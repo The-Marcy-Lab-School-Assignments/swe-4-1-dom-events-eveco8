@@ -26,14 +26,22 @@ Examine the HTML code below:
 In the `index.js` file, they have the code:
 
 ```js
-document.querySelector('#my-button').style.color = 'red';
+document.querySelector("#my-button").style.color = "red";
 ```
 
 But an error is thrown.
 
 1. What is the error (be specific)?
+
+It will be a **_TypeError_**.
+
 2. Why does this error occur?
+
+This occurs because the JavaScript file is in the `<head>` instead of in the bottom of the `<body>`. The browser will run the JavaScript file before the DOM is finished loading so it doesn't know the `my-button` exists yet and it returns `null`. This means that `.style` is trying to access the style property of null and not an object.
+
 3. What can be done to fix it?
+
+To fix this, you need to move the `<script>` tag to the bottom of the `<body>` so that the DOM can load first and then run the JavaScript file.
 
 **Your Answer:**
 
@@ -42,7 +50,7 @@ But an error is thrown.
 Consider this HTML:
 
 ```html
-<div id='button-container'>
+<div id="button-container">
   <button>Click Me</button>
 </div>
 ```
@@ -50,8 +58,8 @@ Consider this HTML:
 And this JavaScript:
 
 ```js
-const div = document.querySelector('#button-container');
-div.addEventListener('click', (event) => {
+const div = document.querySelector("#button-container");
+div.addEventListener("click", (event) => {
   console.log(event.target);
   console.log(event.currentTarget);
 });
@@ -61,16 +69,18 @@ When a user clicks the button, both `event.target` and `event.currentTarget` are
 
 **Your Answer:**
 
+`event.target` represents the element that triggered the event which is the button **_Click Me_** that is pressed. While `event.currentTarget` represents the element the listener is attached to and is currently handling the event which is the container `div`. They are different because the event starts when the button is clicked but the container is what is handling it.
+
 ## Question 3: Creating Elements Dynamically
 
 Look at the JavaScript code below that is attempting to create a product card dynamically and add it to the body.
 
 ```js
 const product = {
-  name: 'iPhone 17',
+  name: "iPhone 17",
   price: 1099.99,
-  img: './images/iphone17.png'
-}
+  img: "./images/iphone17.png",
+};
 
 /* Desired structure: 
 <div>
@@ -80,14 +90,16 @@ const product = {
 </div>
 */
 
-const productCard = document.createElement('div');
-const productImage = document.createElement('img');
-const productName = document.createElement('h3');
-const productPrice = document.createElement('p');
+const productCard = document.createElement("div");
+const productImage = document.createElement("img");
+const productName = document.createElement("h3");
+const productPrice = document.createElement("p");
 
 productImage.src = product.img;
 productName.textContent = product.name;
 productPrice.textContent = `$${product.price}`;
+
+// productCard.append(productImage, productName, productPrice)
 
 document.body.append(productCard);
 ```
@@ -96,6 +108,7 @@ However, when the page loads and the code is executed, the user isn't able to se
 
 **Your Answer:**
 
+The issue is that the product image, name and price were never appended into `productCard` so the div being added to the page is empty and nothing will appear on the screen. So to fix this you need to append product image, name and price into `productCard` and then you can append `productCard` into the body.
 
 ## Question 4: Event Delegation and event.target.closest()
 
@@ -104,16 +117,16 @@ Consider this HTML:
 ```html
 <ul id="todo-list">
   <li id="todo-1">
-    <p class='description'>Walk the dog</p>
-    <p class='is-complete'>✅</p>
+    <p class="description">Walk the dog</p>
+    <p class="is-complete">✅</p>
   </li>
   <li id="todo-2">
-    <p class='description'>Take out the trash</p>
-    <p class='is-complete'>❌</p>
+    <p class="description">Take out the trash</p>
+    <p class="is-complete">❌</p>
   </li>
   <li id="todo-3">
-    <p class='description'>Wash the dishes</p>
-    <p class='is-complete'>❌</p>
+    <p class="description">Wash the dishes</p>
+    <p class="is-complete">❌</p>
   </li>
 </ul>
 ```
@@ -121,13 +134,13 @@ Consider this HTML:
 And this JavaScript:
 
 ```js
-const todoList = document.querySelector('#todo-list');
-todoList.addEventListener('click', (event) => {
-  const clickedLi = event.target.closest('li');
+const todoList = document.querySelector("#todo-list");
+todoList.addEventListener("click", (event) => {
+  const clickedLi = event.target.closest("li");
 
   if (!clickedLi) return;
 
-  clickedLi.querySelector('.is-complete').textContent = "✅";
+  clickedLi.querySelector(".is-complete").textContent = "✅";
 });
 ```
 
@@ -135,6 +148,10 @@ todoList.addEventListener('click', (event) => {
 2. Explain what the `event.target.closest('li')` method does and why it is essential to this approach.
 
 **Your Answer:**
+
+This approach is called **event delegation**. The alternative would be to add the `eventListener` to the `li` but this is problematic because that would create an event listener for each event which could end up being a lot. Event delegation is better because it allows us to make one event listener on the parent element and have it handle all the clicks events happening on its children. This is more efficient and improves performance so that the algorithm runs smoothly.
+
+The `event.target.closest('li')` method targets the nearest `<li>` ancestor of the element that was clicked. So if an element inside `<li>` is clicked, `.closest()` ensures that only the `<li>` is selected.
 
 ## Question 5: NodeList
 
@@ -144,3 +161,7 @@ Do some independent learning and reading about the `querySelectorAll()` method. 
 2. What is the difference between a `NodeList` and an array? Why is it important to know this difference?
 
 **Your Answer:**
+
+`querySelector()` returns the **first** element matching the CSS selector (or null if none) while `querySelectorAll()` returns a `NodeList` of **all** elements matching the CSS selector. For example, you would use `querySelectorAll()` if you want to work on multiple elements like multiple buttons on a page.
+
+While you can access elements in a `NodeList` using the indexes like an array, you can’t use array methods on it except .forEach(). It is important to know this difference because if you want to use methods you’ll have to spread the NodeList into an array.
